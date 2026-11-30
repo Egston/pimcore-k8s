@@ -112,6 +112,12 @@ spec:
               composer create-project --no-scripts {{ .Values.pimcore.createProject }} . --no-cache
             fi
 
+            # The pods mount the assets volume at public/var/assets, and the container
+            # runtime creates a missing mount point as root. If public/var does not exist
+            # before the first pod starts, it becomes root-owned, and Pimcore cannot create
+            # public/var/tmp for its thumbnails.
+            mkdir -p public/var/tmp
+
             # Replace all config files that should be replaced with ConfigMaps
             {{- include "pimcore.overrideCustomConfigFiles" . | nindent 12 }}
           securityContext:

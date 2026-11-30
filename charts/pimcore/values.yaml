@@ -621,9 +621,6 @@ autoscaling:
 
 nodeSelector: {}
 
-tolerations:
-  nginx:
-  php:
-  maintenance:
+tolerations: []
 
 affinity: {}

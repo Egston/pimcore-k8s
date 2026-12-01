@@ -64,10 +64,16 @@ Create the name of the service account to use
 {{- define "pimcore.initContainers.wait-for-mysql" -}}
 - name: wait-for-mysql
   image: divante/mysql-client:1.0.0
+  env:
+    - name: MYSQL_PWD
+      valueFrom:
+        secretKeyRef:
+          name: {{ include "pimcore.fullname" . }}-dotenv
+          key: DB_PASSWORD
   command:
     - sh
     - -c
-    - until mysql -u {{ .Values.pimcore.db.username | quote }} -p{{ .Values.pimcore.db.password | quote }} -h {{ .Values.pimcore.db.host | quote }} {{ .Values.pimcore.db.name | quote }} -e "SELECT 1"; do echo wait-for-mysql; sleep 5; done;
+    - until mysql -u {{ .Values.pimcore.db.username | quote }} -h {{ .Values.pimcore.db.host | quote }} {{ .Values.pimcore.db.name | quote }} -e "SELECT 1"; do echo wait-for-mysql; sleep 5; done;
 {{- end -}}
 
 {{- define "pimcore.initContainers.wait-for-pimcore-installed" -}}

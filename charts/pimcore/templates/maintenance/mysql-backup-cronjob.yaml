@@ -28,6 +28,12 @@ spec:
             - name: mysql-backup
               image: "{{ .Values.maintenance.mysqlBackup.image.registry }}:{{ .Values.maintenance.mysqlBackup.image.tag }}"
               imagePullPolicy: {{ .Values.maintenance.mysqlBackup.image.pullPolicy }}
+              env:
+                - name: MYSQL_PWD
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ include "pimcore.fullname" . }}-dotenv
+                      key: DB_PASSWORD
               command: ["/bin/sh", "-c"]
               args:
                 - |
@@ -72,14 +78,12 @@ spec:
                     mysqldump \
                       -h {{ .Values.pimcore.db.host | quote }} \
                       -u {{ .Values.pimcore.db.username | quote }} \
-                      -p{{ .Values.pimcore.db.password | quote }} \
                       {{ .Values.pimcore.db.name | quote }} \
                       | "$COMPRESSION_TOOL" > "$FILENAME" || exit 1
                   else
                     mysqldump \
                       -h {{ .Values.pimcore.db.host | quote }} \
                       -u {{ .Values.pimcore.db.username | quote }} \
-                      -p{{ .Values.pimcore.db.password | quote }} \
                       {{ .Values.pimcore.db.name | quote }} \
                       > "$FILENAME" || exit 1
                   fi

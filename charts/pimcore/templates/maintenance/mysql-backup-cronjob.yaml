@@ -34,9 +34,10 @@ spec:
                     secretKeyRef:
                       name: {{ include "pimcore.fullname" . }}-dotenv
                       key: DB_PASSWORD
-              command: ["/bin/sh", "-c"]
+              command: ["/bin/bash", "-c"]
               args:
                 - |
+                  set -o pipefail
                   COMPRESSION_TOOL={{ default "" .Values.maintenance.mysqlBackup.compression.tool | quote }}
                   COMPRESSION_EXT=""
                   DBNAME={{ .Values.pimcore.db.name | quote }}
@@ -74,19 +75,21 @@ spec:
 
                   # Perform daily backup
                   echo "Creating backup of $DBNAME to $FILENAME"
+                  rm -f "$FILENAME.partial"
                   if [ -n "$COMPRESSION_TOOL" ]; then
-                    mysqldump \
+                    mysqldump --single-transaction \
                       -h {{ .Values.pimcore.db.host | quote }} \
                       -u {{ .Values.pimcore.db.username | quote }} \
                       {{ .Values.pimcore.db.name | quote }} \
-                      | "$COMPRESSION_TOOL" > "$FILENAME" || exit 1
+                      | "$COMPRESSION_TOOL" > "$FILENAME.partial" || { rm -f "$FILENAME.partial"; exit 1; }
                   else
-                    mysqldump \
+                    mysqldump --single-transaction \
                       -h {{ .Values.pimcore.db.host | quote }} \
                       -u {{ .Values.pimcore.db.username | quote }} \
                       {{ .Values.pimcore.db.name | quote }} \
-                      > "$FILENAME" || exit 1
+                      > "$FILENAME.partial" || { rm -f "$FILENAME.partial"; exit 1; }
                   fi
+                  mv "$FILENAME.partial" "$FILENAME"
                   echo "Backup done"
 
                   # Weekly backup on Sunday

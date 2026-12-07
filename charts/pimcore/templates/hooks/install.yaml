@@ -69,6 +69,20 @@ spec:
                 {{- end }}
                 --no-interaction
 
+              echo "Installing bundles ..."
+              bundles=$(./bin/console pimcore:bundle:list --json | php -r '
+                $list = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+                usort($list, fn ($a, $b) => $b["Priority"] <=> $a["Priority"]);
+                foreach ($list as $bundle) {
+                    if ($bundle["Enabled"] && $bundle["Installable"]) {
+                        echo $bundle["Bundle"], "\n";
+                    }
+                }
+              ')
+              for bundle in $bundles; do
+                ./bin/console pimcore:bundle:install --no-post-change-commands "$bundle"
+              done
+
               echo "Clearing cache ..."
               ./bin/console cache:clear
 

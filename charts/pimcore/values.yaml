@@ -244,11 +244,11 @@ nginx:
   image:
     pullPolicy: Always
     # Oficial Nginx images, does not support Brotli compression
-    # registry: nginx
-    # tag: 1.27.2-alpine3.20
+    registry: nginx
+    tag: 1.30.9-alpine3.24@sha256:83cc137be6094da4a311e2882a048eb15d463ff06250f4c05dd611d27468bdce
     # Custom Nginx image automatically built from the official Nginx image + Brotli support
-    registry: georgjung/nginx-brotli
-    tag: 1.27.2-alpine3.20
+    # registry: georgjung/nginx-brotli
+    # tag: 1.31.11-alpine3.24@sha256:69970ce211b25e1fdfcb4e4531bbb1ab1898b36582ce0164493deebf514ccec7
   compression:
     enabled: true
     gzip:
@@ -257,7 +257,7 @@ nginx:
       comp_level: 1
       types: "text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript"
     brotli:
-      enabled: true
+      enabled: false
       comp_level: 6
       types: "text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript"
   replicas: 1

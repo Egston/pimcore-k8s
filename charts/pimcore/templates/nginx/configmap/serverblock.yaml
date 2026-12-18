@@ -9,6 +9,13 @@ data:
     upstream php-pimcore {
       server {{ include "pimcore.fullname" . }}-php:9000;
     }
+    {{- if .Values.nginx.realIp.enabled }}
+
+    map $http_x_forwarded_proto $forwarded_https {
+      https    on;
+      default  "";
+    }
+    {{- end }}
 
     server {
       listen 80;
@@ -158,6 +165,9 @@ data:
         try_files $fastcgi_script_name =404;
 
         include fastcgi.conf;
+        {{- if .Values.nginx.realIp.enabled }}
+        fastcgi_param HTTPS $forwarded_https if_not_empty;
+        {{- end }}
 
         # Bypass the fact that try_files resets $fastcgi_path_info
         # see: http://trac.nginx.org/nginx/ticket/321

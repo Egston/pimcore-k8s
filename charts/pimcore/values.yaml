@@ -298,7 +298,8 @@ nginx:
       port: 80
   ## When enabled, nginx takes the visitor's address from the X-Forwarded-For header
   ## of a GKE external Application Load Balancer, and PHP receives it as REMOTE_ADDR.
-  ## The access log still records the address of the proxy that connected.
+  ## PHP also receives HTTPS=on when the load balancer reports that the visitor used
+  ## HTTPS. The access log still records the address of the proxy that connected.
   realIp:
     enabled: false
     ## The Google front-end ranges that the load balancer connects from.

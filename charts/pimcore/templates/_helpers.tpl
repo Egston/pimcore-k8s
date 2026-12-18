@@ -234,3 +234,16 @@ echo "This file is managed by a ConfigMap" > /var/www/pimcore/{{ $config.contain
 {{- end }}
 {{- end }}
 {{- end }}
+
+{{/*
+Renders an nginx add_header line for each of .Values.nginx.responseHeaders. A location
+that has add_header lines of its own does not inherit the ones of its server block, so
+such a location includes these lines again.
+*/}}
+{{- define "pimcore.nginx.responseHeaders" -}}
+{{- $lines := list }}
+{{- range $name, $value := .Values.nginx.responseHeaders }}
+{{- $lines = append $lines (printf "add_header %s %s always;" $name (quote $value)) }}
+{{- end }}
+{{- join "\n" $lines }}
+{{- end }}

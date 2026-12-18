@@ -309,6 +309,12 @@ nginx:
     ## it to X-Forwarded-For after the visitor's address, so without it nginx takes
     ## the load balancer's IP for every visitor's.
     loadBalancerIp: ""
+  ## Headers nginx adds to every response, error responses included. Each key is a
+  ## header name, and its value is the header's value. Strict-Transport-Security
+  ## belongs only in an environment that is served over HTTPS alone.
+  responseHeaders:
+    Content-Security-Policy: upgrade-insecure-requests
+    X-Content-Type-Options: nosniff
   resources:
     requests:
       cpu: 500m

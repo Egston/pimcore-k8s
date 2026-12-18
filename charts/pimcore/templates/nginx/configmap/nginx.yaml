@@ -27,16 +27,29 @@ data:
         include       /etc/nginx/mime.types;
         default_type  application/octet-stream;
 
-        log_format  main  'origin: $http_origin $remote_addr - $remote_user [$time_local] "$request" '
-                          '$status $body_bytes_sent "$http_referer" '
+        # The request line and the Referer header with the value of an apikey query
+        # parameter replaced, so the access log records no DataHub API key.
+        map $request $logged_request {
+            "~*^(?<before_key>.*[?&]apikey=)[^&\s]*(?<after_key>.*)$"  "${before_key}REDACTED${after_key}";
+            ""  "-";
+            default  $request;
+        }
+        map $http_referer $logged_referer {
+            "~*^(?<before_key>.*[?&]apikey=)[^&]*(?<after_key>.*)$"  "${before_key}REDACTED${after_key}";
+            ""  "-";
+            default  $http_referer;
+        }
+
+        log_format  main  'origin: $http_origin $remote_addr - $remote_user [$time_local] "$logged_request" '
+                          '$status $body_bytes_sent "$logged_referer" '
                           '"$http_user_agent" "$http_x_forwarded_for"';
 
         access_log  /var/log/nginx/access.log  main;
 
         # The "combined" format, with the address of the connecting proxy in place of
         # the visitor's address that the realip module sets.
-        log_format  connection  '$realip_remote_addr - $remote_user [$time_local] "$request" '
-                                '$status $body_bytes_sent "$http_referer" "$http_user_agent"';
+        log_format  connection  '$realip_remote_addr - $remote_user [$time_local] "$logged_request" '
+                                '$status $body_bytes_sent "$logged_referer" "$http_user_agent"';
 
         server_tokens   off;
 

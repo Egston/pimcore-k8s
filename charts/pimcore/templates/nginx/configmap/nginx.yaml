@@ -33,6 +33,11 @@ data:
 
         access_log  /var/log/nginx/access.log  main;
 
+        # The "combined" format, with the address of the connecting proxy in place of
+        # the visitor's address that the realip module sets.
+        log_format  connection  '$realip_remote_addr - $remote_user [$time_local] "$request" '
+                                '$status $body_bytes_sent "$http_referer" "$http_user_agent"';
+
         sendfile        on;
         #tcp_nopush     on;
 

@@ -296,6 +296,19 @@ nginx:
       requestPath: "/livez"
       type: HTTP
       port: 80
+  ## When enabled, nginx takes the visitor's address from the X-Forwarded-For header
+  ## of a GKE external Application Load Balancer, and PHP receives it as REMOTE_ADDR.
+  ## The access log still records the address of the proxy that connected.
+  realIp:
+    enabled: false
+    ## The Google front-end ranges that the load balancer connects from.
+    trustedProxies:
+      - 35.191.0.0/16
+      - 130.211.0.0/22
+    ## The load balancer's own IP, required when enabled. The load balancer appends
+    ## it to X-Forwarded-For after the visitor's address, so without it nginx takes
+    ## the load balancer's IP for every visitor's.
+    loadBalancerIp: ""
   resources:
     requests:
       cpu: 500m
